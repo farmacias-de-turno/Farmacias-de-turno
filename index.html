@@ -5,8 +5,42 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Farmacia de Turno - Comandante Andresito</title>
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0b1d25">
-    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0b1d25" id="meta-theme-color">
+    <meta name="color-scheme" content="dark" id="meta-color-scheme">
+    <script>
+        /* Edición de fiestas: se decide por la FECHA de Misiones (cambia a medianoche).
+           Desde el 7 de enero de 2027 vuelve solo el diseño habitual. */
+        (function () {
+            var TEMPORADA = [
+                { desde: "2026-12-01", hasta: "2026-12-23", saludo: "Felices fiestas, Andresito" },
+                { desde: "2026-12-24", hasta: "2026-12-25", saludo: "¡Feliz Navidad, Andresito!" },
+                { desde: "2026-12-26", hasta: "2026-12-31", saludo: "Felices fiestas, Andresito" },
+                { desde: "2027-01-01", hasta: "2027-01-06", saludo: "¡Feliz 2027, Andresito!" }
+            ];
+            function hoyEnMisiones() {
+                var p = {};
+                new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires", year: "numeric", month: "2-digit", day: "2-digit" })
+                    .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+                return p.year + "-" + p.month + "-" + p.day;
+            }
+            window.temporadaFestiva = function (iso) {
+                for (var i = 0; i < TEMPORADA.length; i++) {
+                    if (iso >= TEMPORADA[i].desde && iso <= TEMPORADA[i].hasta) return TEMPORADA[i];
+                }
+                return null;
+            };
+            window.aplicarTemporadaFestiva = function (iso) {
+                var t = window.temporadaFestiva(iso);
+                document.documentElement.classList.toggle("tema-fiestas", !!t);
+                var tc = document.getElementById("meta-theme-color");
+                var cs = document.getElementById("meta-color-scheme");
+                if (tc) tc.setAttribute("content", t ? "#0d2146" : "#0b1d25");
+                if (cs) cs.setAttribute("content", t ? "light" : "dark");
+                return t;
+            };
+            try { window.aplicarTemporadaFestiva(hoyEnMisiones()); } catch (e) {}
+        })();
+    </script>
     <meta name="description" content="Consultá la farmacia de turno en Comandante Andresito, Misiones. Ubicación, WhatsApp y horario de finalización del turno.">
     <link rel="apple-touch-icon" href="img/logo-andresito.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -57,7 +91,7 @@
         button { font: inherit; }
         img { display: block; max-width: 100%; }
         h1, h2, p { margin: 0; }
-        button:focus-visible {
+        button:focus-visible, a:focus-visible {
             outline: 3px solid #c6f6dd;
             outline-offset: 5px;
         }
@@ -270,6 +304,53 @@
         .turno-timer.urgente, .turno-timer.urgente i { color: #ffda9c; }
         .card-actions { display: grid; gap: 10px; padding-top: 24px; }
 
+        /* Vigencia, domicilio y teléfono de la guardia */
+        [hidden] { display: none !important; }
+        .sr-only {
+            position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+            overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+        }
+        .turno-anuncio { width: 100%; margin: 28px 0 0; }
+        .turno-anuncio .nombre-farmacia { margin: 0; }
+        .turno-vigencia {
+            margin-top: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1.45;
+            color: #d7efe3;
+            overflow-wrap: anywhere;
+        }
+        .turno-vigencia--pendiente { font-weight: 500; color: #ffda9c; }
+        .turno-timer { margin-top: 10px; font-size: .875rem; }
+        .turno-contacto {
+            width: 100%;
+            display: grid;
+            gap: 8px;
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(198, 239, 222, .16);
+            text-align: left;
+        }
+        .turno-dato {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: .9375rem;
+            line-height: 1.45;
+            color: #e3f2ea;
+            overflow-wrap: anywhere;
+        }
+        .turno-dato > i { flex: 0 0 18px; margin-top: 3px; text-align: center; color: var(--primary); }
+        .telefono-link {
+            color: inherit;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+        a.btn { text-decoration: none; }
+        .adorno-fiestas, .saludo-fiestas { display: none; }
+
         .btn {
             position: relative;
             display: flex;
@@ -300,11 +381,11 @@
         .btn-wpp { background: rgba(10, 32, 33, .22); border-color: rgba(161, 226, 193, .3); color: #eaf7ef; }
         .btn-wpp > i:first-child { color: #a5ecc3; }
         .btn-wpp .btn-detail { color: #b3cfbf; }
-        .btn:disabled { opacity: .46; cursor: not-allowed; box-shadow: none; }
-        .btn:not(:disabled):active { transform: translateY(1px); }
+        .btn[aria-disabled="true"] { opacity: .46; cursor: not-allowed; box-shadow: none; pointer-events: none; }
+        .btn:not([aria-disabled="true"]):active { transform: translateY(1px); }
         @media (hover: hover) and (pointer: fine) {
-            .btn-maps:not(:disabled):hover { background: #bcf4d3; box-shadow: 0 7px 26px -10px rgba(100, 226, 151, .5); transform: translateY(-2px); }
-            .btn-wpp:not(:disabled):hover { background: rgba(160, 238, 193, .08); transform: translateY(-2px); }
+            .btn-maps:not([aria-disabled="true"]):hover { background: #bcf4d3; box-shadow: 0 7px 26px -10px rgba(100, 226, 151, .5); transform: translateY(-2px); }
+            .btn-wpp:not([aria-disabled="true"]):hover { background: rgba(160, 238, 193, .08); transform: translateY(-2px); }
             .pwa-btn-close:hover { color: #fff; background: rgba(255, 255, 255, .08); }
         }
 
@@ -417,6 +498,270 @@
             .btn { padding: 14px; gap: 10px; }
             .btn .btn-arrow { display: none; }
         }
+        /* ==========================================================
+           EDICIÓN FIESTAS 2026-2027 (html.tema-fiestas, 1/12 al 6/1)
+           Paleta navideña clásica: cielo nocturno azul, nieve blanca,
+           luces doradas, rojo como protagonista puntual y verde pino.
+           El trineo cruza el cielo de la cabecera cada tanto y deja una
+           cortina de brillitos (ver script.js). Se retira sola el 7/1.
+           ========================================================== */
+        html.tema-fiestas {
+            color-scheme: light;
+            --fx-noche: #0d2146;
+            --fx-noche-2: #18356b;
+            --fx-rojo: #d7101c;          /* blanco sobre este rojo: 5.6:1 */
+            --fx-rojo-hover: #a90c16;
+            --fx-pino: #17603f;          /* blanco sobre pino: 7.2:1 */
+            --fx-dorado: #f4c454;
+            --fx-nieve: #fffdf9;
+            --fx-texto: #13233f;         /* azul noche sobre blanco: 15:1 */
+            --fx-suave: #4c5a72;
+            --fx-borde: #e6e0d6;
+            --pad: 42px;
+            background: var(--fx-noche);
+        }
+        .tema-fiestas body {
+            color: var(--fx-texto);
+            background: linear-gradient(180deg, #0a1a3a 0%, #142f60 60%, #1d3f78 100%) fixed;
+        }
+        /* Cielo con nieve y estrellas quietas */
+        .tema-fiestas .bg-particles {
+            display: block;
+            background:
+                radial-gradient(circle, rgba(255, 255, 255, .7) 1.1px, transparent 1.5px) 0 0 / 52px 52px,
+                radial-gradient(circle, rgba(255, 255, 255, .4) 1px, transparent 1.4px) 26px 26px / 52px 52px,
+                radial-gradient(circle, rgba(244, 196, 84, .55) 1.3px, transparent 1.8px) 13px 39px / 104px 104px;
+        }
+        .tema-fiestas .bg-particles::after { display: none; }
+        .tema-fiestas .confetti { display: none; }
+        .tema-fiestas ::selection { background: #ffe1a3; color: var(--fx-texto); }
+        .tema-fiestas button:focus-visible,
+        .tema-fiestas a:focus-visible { outline: 3px solid var(--fx-noche-2); outline-offset: 3px; }
+        .tema-fiestas .card-header a:focus-visible { outline-color: var(--fx-dorado); }
+
+        .tema-fiestas .card {
+            background: var(--fx-nieve);
+            border: 0;
+            overflow: hidden;
+            box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .65), 0 0 0 1px rgba(255, 255, 255, .12);
+        }
+        /* Cinta de bastón de caramelo en el borde superior */
+        .tema-fiestas .card::before {
+            content: '';
+            position: absolute;
+            inset: 0 0 auto 0;
+            z-index: 1;
+            height: 8px;
+            background: repeating-linear-gradient(-45deg, var(--fx-rojo) 0 11px, #ffffff 11px 22px);
+        }
+
+        /* Cabecera: cielo nocturno donde vuela el trineo */
+        .tema-fiestas .card-header {
+            position: relative;
+            padding: 30px 26px 26px;
+            border-radius: 22px;
+            color: #ffffff;
+            background:
+                radial-gradient(circle, rgba(255, 255, 255, .45) .9px, transparent 1.3px) 8px 14px / 83px 61px,
+                radial-gradient(circle, rgba(244, 196, 84, .6) 1.1px, transparent 1.6px) 40px 6px / 137px 97px,
+                radial-gradient(ellipse at 85% 0%, rgba(120, 160, 255, .25), transparent 55%),
+                linear-gradient(170deg, var(--fx-noche) 0%, var(--fx-noche-2) 100%);
+        }
+        /* Colina de nieve al pie del cielo */
+        .tema-fiestas .card-header::after {
+            content: '';
+            position: absolute;
+            left: 0; right: 0; bottom: -1px;
+            height: 26px;
+            border-radius: 0 0 22px 22px;
+            background:
+                radial-gradient(70% 100% at 22% 100%, var(--fx-nieve) 62%, transparent 63%),
+                radial-gradient(60% 85% at 82% 100%, #eef2f8 62%, transparent 63%);
+            pointer-events: none;
+        }
+        .tema-fiestas .card-header > * { position: relative; z-index: 1; }
+        .tema-fiestas .logo-municipio { border-color: rgba(255, 255, 255, .5); background: #fff; }
+        .tema-fiestas .localidad { color: #ffffff; }
+        .tema-fiestas .locality-detail { color: #c9d5ee; }
+        .tema-fiestas .date-caption { color: #c9d5ee; }
+        .tema-fiestas .date-caption i { color: var(--fx-dorado); }
+        .tema-fiestas .fecha { color: #ffffff; }
+        .tema-fiestas .info { color: #d3dcef; }
+        .tema-fiestas .info strong { color: #ffffff; }
+        .tema-fiestas .schedule-note { border-top-color: rgba(255, 255, 255, .18); padding-bottom: 10px; }
+        .tema-fiestas .schedule-note > i { color: var(--fx-dorado); }
+        .tema-fiestas h1 { color: #ffffff; margin-top: 12px; }
+        .tema-fiestas .h1-accent { color: var(--fx-dorado); }
+
+        /* Esferas en la esquina opuesta al escudo */
+        .tema-fiestas .adorno-fiestas {
+            display: block;
+            flex: 0 0 auto;
+            width: 64px;
+            height: 48px;
+            margin-left: auto;
+            align-self: flex-start;
+        }
+        .tema-fiestas .esfera--verde { stroke: #ff5a5f; fill: rgba(215, 16, 28, .35); }
+        .tema-fiestas .esfera--bordo { stroke: var(--fx-dorado); fill: rgba(244, 196, 84, .22); }
+        .tema-fiestas .saludo-fiestas:not([hidden]) {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 26px;
+            padding: 6px 15px 6px 11px;
+            border-radius: 999px;
+            background: var(--fx-rojo);
+            color: #ffffff;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.0625rem;
+            font-weight: 700;
+            line-height: 1.3;
+            box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .7);
+        }
+        .tema-fiestas .saludo-fiestas::before { content: '✦'; color: var(--fx-dorado); font-size: .9em; }
+
+        /* Tarjeta de guardia: blanca, el nombre es lo más visible */
+        .tema-fiestas .shift-panel {
+            overflow: hidden;
+            background: #ffffff;
+            border: 1.5px solid var(--fx-borde);
+            box-shadow: 0 16px 36px -26px rgba(13, 33, 70, .55);
+        }
+        .tema-fiestas .shift-panel::before {
+            display: block;
+            left: 0; right: 0; top: 0;
+            height: 5px;
+            background: repeating-linear-gradient(-45deg, var(--fx-rojo) 0 8px, #ffffff 8px 16px);
+        }
+        .tema-fiestas .card--rmk .shift-panel { border-color: var(--fx-borde); box-shadow: 0 16px 36px -26px rgba(13, 33, 70, .55); }
+        .tema-fiestas .shift-label {
+            color: #ffffff;
+            background: var(--fx-pino);
+            border-color: var(--fx-pino);
+        }
+        .tema-fiestas .nombre-farmacia,
+        .tema-fiestas .nombre-farmacia--rmk { color: var(--fx-texto); font-weight: 800; }
+        .tema-fiestas .turno-vigencia { color: var(--fx-texto); }
+        .tema-fiestas .turno-vigencia--pendiente { color: var(--fx-rojo-hover); }
+        .tema-fiestas .turno-timer { color: var(--fx-suave); }
+        .tema-fiestas .turno-timer i { color: var(--fx-pino); }
+        .tema-fiestas .turno-timer.urgente,
+        .tema-fiestas .turno-timer.urgente i { color: var(--fx-rojo-hover); font-weight: 700; }
+        .tema-fiestas .turno-contacto { border-top: 1px dashed #d9d2c6; }
+        .tema-fiestas .turno-dato { color: var(--fx-texto); }
+        .tema-fiestas .turno-dato > i { color: var(--fx-rojo); }
+
+        .tema-fiestas .btn-maps {
+            color: #ffffff;
+            background: var(--fx-rojo);
+            border-color: var(--fx-rojo);
+            box-shadow: 0 10px 22px -14px rgba(169, 12, 22, .9);
+        }
+        .tema-fiestas .btn-maps .btn-detail { color: #ffe3e4; }
+        .tema-fiestas .btn-wpp {
+            color: var(--fx-pino);
+            background: #ffffff;
+            border: 2px solid var(--fx-pino);
+        }
+        .tema-fiestas .btn-wpp > i:first-child { color: var(--fx-pino); }
+        .tema-fiestas .btn-wpp .btn-detail { color: var(--fx-suave); }
+        .tema-fiestas .btn[aria-disabled="true"] {
+            opacity: 1;
+            color: #5a5f69;
+            background: #eeedea;
+            border-color: #d8d5cf;
+            box-shadow: none;
+        }
+        .tema-fiestas .btn[aria-disabled="true"] > i,
+        .tema-fiestas .btn[aria-disabled="true"] .btn-detail { color: #5a5f69; }
+        .tema-fiestas .btn[aria-disabled="true"] .btn-arrow { display: none; }
+        @media (hover: hover) and (pointer: fine) {
+            .tema-fiestas .btn-maps:not([aria-disabled="true"]):hover { background: var(--fx-rojo-hover); }
+            .tema-fiestas .btn-wpp:not([aria-disabled="true"]):hover { background: #eef7f1; }
+            .tema-fiestas .pwa-btn-close:hover { color: var(--fx-texto); background: #f1eee8; }
+        }
+
+        .tema-fiestas .site-footer { border-top-color: var(--fx-borde); }
+        .tema-fiestas .rmk-badge-text { color: var(--fx-suave); }
+        .tema-fiestas .rmk-badge-brand { color: var(--fx-texto); }
+        .tema-fiestas .footer { color: var(--fx-suave); opacity: .8; }
+        .tema-fiestas .pwa-banner { background: #f6f3ec; border-color: var(--fx-borde); }
+        .tema-fiestas .pwa-text span { color: var(--fx-texto); }
+        .tema-fiestas .pwa-text p { color: var(--fx-suave); }
+        .tema-fiestas .pwa-btn-install { background: var(--fx-rojo); color: #fff; }
+        .tema-fiestas .pwa-btn-close { color: var(--fx-texto); border-color: var(--fx-texto); }
+        .tema-fiestas .loader { background: var(--fx-noche); }
+        .tema-fiestas .loader-text { color: #ffffff; }
+
+        /* Trineo y cortina de brillitos: no interceptan toques ni clics */
+        .trineo {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 50;
+            width: 340px;
+            height: 102px;
+            pointer-events: none;
+            will-change: transform;
+            filter: drop-shadow(0 0 10px rgba(255, 236, 180, .35)) drop-shadow(0 5px 6px rgba(0, 0, 0, .35));
+        }
+        .brillo {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 49;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            pointer-events: none;
+            background: radial-gradient(circle, #fff 0 35%, rgba(255, 228, 150, .95) 45%, transparent 72%);
+            box-shadow: 0 0 7px 1px rgba(255, 214, 110, .9);
+            animation: caerBrillo var(--dur, 1.8s) ease-in forwards;
+        }
+        .brillo--estrella {
+            width: 11px;
+            height: 11px;
+            border-radius: 0;
+            background: #fff3c4;
+            box-shadow: none;
+            clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+        }
+        @keyframes caerBrillo {
+            0%   { opacity: 0; transform: translate(var(--x), var(--y)) scale(.4); }
+            12%  { opacity: 1; transform: translate(var(--x), calc(var(--y) + 8px)) scale(1); }
+            100% { opacity: 0; transform: translate(calc(var(--x) + var(--deriva, 0px)), calc(var(--y) + var(--caida, 180px))) scale(.6) rotate(140deg); }
+        }
+
+        @media (max-width: 780px) {
+            html.tema-fiestas { --pad: 24px; }
+            /* En el celular el cielo ocupa todo el ancho superior de la tarjeta */
+            .tema-fiestas .card-header {
+                margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0;
+                padding: calc(var(--pad) + 12px) var(--pad) 30px;
+                border-radius: 0;
+            }
+            .tema-fiestas .card-header::after { border-radius: 0; }
+            .tema-fiestas .locality-lockup { justify-content: flex-start; }
+            .tema-fiestas .saludo-fiestas:not([hidden]) { margin-top: 20px; }
+            .tema-fiestas h1 { margin-top: 10px; }
+            .trineo { width: 260px; height: 78px; }
+        }
+        @media (max-width: 380px) {
+            html.tema-fiestas { --pad: 18px; }
+        }
+        /* Si falta espacio (pantalla angosta o texto ampliado), se reduce primero el adorno.
+           Las consultas en em crecen junto con el tamaño de letra del navegador. */
+        @media (max-width: 23em) {
+            .tema-fiestas .adorno-fiestas { width: 42px; height: 32px; }
+        }
+        @media (max-width: 19em) {
+            .tema-fiestas .adorno-fiestas { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .trineo, .brillo { display: none !important; }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
             .confetti { display: none; }
@@ -448,11 +793,29 @@
     <header class="card-header">
         <div class="locality-lockup">
             <img src="img/logo-andresito.png" class="logo-municipio" alt="Logo de Comandante Andresito" width="56" height="56">
-            <div>
+            <div class="locality-text">
                 <div class="localidad">Comandante Andresito</div>
                 <p class="locality-detail">Misiones · Argentina</p>
             </div>
+            <!-- Adorno de fiestas: dos esferas de trazo fino, estáticas (solo en tema-fiestas) -->
+            <svg class="adorno-fiestas" viewBox="0 0 64 48" width="64" height="48" aria-hidden="true" focusable="false">
+                <g fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <g class="esfera esfera--verde">
+                        <path d="M20 0v9"/>
+                        <rect x="16.5" y="9" width="7" height="4" rx="1"/>
+                        <circle cx="20" cy="25" r="12"/>
+                        <path d="M8.6 21.5c7.4 3 15.4 3 22.8 0"/>
+                    </g>
+                    <g class="esfera esfera--bordo">
+                        <path d="M46 0v15"/>
+                        <rect x="42.5" y="15" width="7" height="4" rx="1"/>
+                        <circle cx="46" cy="31" r="11"/>
+                        <path d="M36 33.5c6.6 2.6 13.4 2.6 20 0"/>
+                    </g>
+                </g>
+            </svg>
         </div>
+        <p id="saludo-fiestas" class="saludo-fiestas" hidden></p>
         <h1 id="page-title">Farmacia <span class="h1-accent">de turno.</span></h1>
         <div class="date-block">
             <p class="date-caption"><i class="fa-regular fa-calendar" aria-hidden="true"></i>Fecha de hoy</p>
@@ -466,24 +829,37 @@
 
     <section class="shift-panel" aria-labelledby="nombre-farmacia">
         <div class="card-turno">
-<div id="logo-red-wrapper" class="logo-red-wrapper" style="display:none">
+            <p class="shift-label"><i class="fa-solid fa-staff-snake" aria-hidden="true"></i>De turno ahora</p>
+            <div id="logo-red-wrapper" class="logo-red-wrapper" hidden>
                 <img src="img/redfarmako.png" class="logo-red" alt="Red Farmako" width="228" height="56">
             </div>
-            <h2 id="nombre-farmacia" class="nombre-farmacia" aria-live="polite" aria-atomic="true">Cargando…</h2>
-            <div class="divider" aria-hidden="true"></div>
-            <div id="turno-timer" class="turno-timer" aria-live="off"></div>
+            <div class="turno-anuncio" aria-live="polite" aria-atomic="true">
+                <h2 id="nombre-farmacia" class="nombre-farmacia">Cargando…</h2>
+                <p id="turno-vigencia" class="turno-vigencia"></p>
+            </div>
+            <div id="turno-timer" class="turno-timer" aria-live="off" hidden></div>
+            <div id="turno-contacto" class="turno-contacto" hidden>
+                <p id="turno-domicilio" class="turno-dato">
+                    <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                    <span><span class="sr-only">Domicilio: </span><span id="domicilio-texto"></span></span>
+                </p>
+                <p id="turno-telefono" class="turno-dato">
+                    <i class="fa-solid fa-phone" aria-hidden="true"></i>
+                    <span><span class="sr-only">Teléfono: </span><a id="telefono-link" class="telefono-link"></a></span>
+                </p>
+            </div>
         </div>
         <div class="card-actions">
-            <button id="btn-maps" class="btn btn-maps" type="button" disabled>
+            <a id="btn-maps" class="btn btn-maps" role="link" aria-disabled="true" target="_blank" rel="noopener noreferrer">
                 <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
                 <span class="btn-copy"><span class="btn-title">Cómo llegar</span><span class="btn-detail">Abrir ubicación en Google Maps</span></span>
                 <i class="fa-solid fa-arrow-up-right-from-square btn-arrow" aria-hidden="true"></i>
-            </button>
-            <button id="btn-wpp" class="btn btn-wpp" type="button" disabled>
+            </a>
+            <a id="btn-wpp" class="btn btn-wpp" role="link" aria-disabled="true" target="_blank" rel="noopener noreferrer">
                 <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-                <span class="btn-copy"><span class="btn-title">WhatsApp</span><span class="btn-detail">Contactar a la farmacia</span></span>
+                <span class="btn-copy"><span class="btn-title">WhatsApp</span><span id="wpp-detalle" class="btn-detail">Contactar a la farmacia</span></span>
                 <i class="fa-solid fa-arrow-up-right-from-square btn-arrow" aria-hidden="true"></i>
-            </button>
+            </a>
         </div>
     </section>
 
@@ -518,6 +894,8 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 <script>
   (function() {
+    // Sin conexión (app instalada) el SDK no carga: no contar la visita y seguir.
+    if (typeof firebase === 'undefined') return;
     const cfg = {
       apiKey: "AIzaSyBO_gf6FCTTce_-wfdI8bfVxIhTd2E4EAQ",
       authDomain: "farmacias-de-turno-75b56.firebaseapp.com",
